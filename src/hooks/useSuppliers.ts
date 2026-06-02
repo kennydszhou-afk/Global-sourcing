@@ -28,18 +28,23 @@ async function fetchSuppliers(filters: FilterParams) {
     query = query.overlaps('game_types', filters.game_types)
   }
 
-  // 营销品类（OR 关系）- 同时搜索两个字段
+  // 营销品类（OR 关系）- 用 overlaps 查 service_categories
+  // 为保证筛选一致性，两个字段（service_categories, procurement_categories）需同步
   if (filters.service_categories?.length) {
-    query = query.or(
-      filters.service_categories.map(cat =>
-        `service_categories.cs.{${cat}},procurement_categories.cs.{${cat}}`
-      ).join(',')
-    )
+    query = query.overlaps('service_categories', filters.service_categories)
   }
 
-  // 区域（OR 关系）
+  // 区域（AND 交集）：选中多个区域时，只显示同时覆盖所有选中区域的供应商
   if (filters.regions?.length) {
-    query = query.in('region', filters.regions)
+    if (filters.regions.length === 1) {
+      // 单个区域：查 region 或 regions 包含该区域
+      const r = filters.regions[0]
+      query = query.or(`region.eq.${r},regions.cs.{${r}}`)
+    } else {
+      // 多个区域：regions 必须包含所有选中区域（AND 交集）
+      // PostgREST: regions @> ARRAY['KR','JP'] → regions 包含全部
+      query = query.contains('regions', filters.regions)
+    }
   }
 
   // 服务平台（OR 关系）
@@ -106,6 +111,8 @@ export function useSuppliers(filters: FilterParams) {
     queryKey: ['suppliers', filters],
     queryFn: () => fetchSuppliers(filters),
     placeholderData: (prev) => prev,
+    staleTime: 5 * 60 * 1000,   // 5分钟内不重新请求
+    gcTime: 10 * 60 * 1000,     // 10分钟缓存
   })
 }
 

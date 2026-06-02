@@ -56,14 +56,27 @@ export default function SupplierCard({ supplier, isFavorited, onFavorite }: Prop
       </div>
 
       {/* 位置 + 区域 */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
         <Globe className="w-3.5 h-3.5 shrink-0" />
         <span>{[supplier.city, supplier.country].filter(Boolean).join(', ') || '—'}</span>
-        {supplier.region && (
-          <span className="ml-auto text-xs font-mono bg-muted px-1.5 py-0.5 rounded" translate="no">
-            {supplier.region}
-          </span>
-        )}
+        <div className="ml-auto flex gap-1 flex-wrap justify-end">
+          {/* 有 regions 数组且多于一个时展示所有，否则只展示 region */}
+          {(supplier as any).regions?.length > 1
+            ? (supplier as any).regions.map((r: string) => (
+                <span key={r} className={cn(
+                  'text-xs font-mono px-1.5 py-0.5 rounded',
+                  r === supplier.region
+                    ? 'bg-primary/10 text-primary font-semibold'
+                    : 'bg-muted text-muted-foreground'
+                )} translate="no">{r}</span>
+              ))
+            : supplier.region && (
+                <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded" translate="no">
+                  {supplier.region}
+                </span>
+              )
+          }
+        </div>
       </div>
 
       {/* 营销品类 */}

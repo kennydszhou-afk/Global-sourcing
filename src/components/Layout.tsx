@@ -56,6 +56,14 @@ export default function Layout() {
                 管理台
               </Link>
             )}
+            {isAdmin && (
+              <Link
+                to="/bulk"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md hover:bg-accent transition-colors"
+              >
+                批量管理
+              </Link>
+            )}
             {user ? (
               <button
                 onClick={handleSignOut}

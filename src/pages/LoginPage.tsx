@@ -12,13 +12,18 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [slowTip, setSlowTip] = useState(false)
   const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setSuccess('')
+    setSlowTip(false)
     setLoading(true)
+
+    const slowTimer = setTimeout(() => setSlowTip(true), 3000)
+
     try {
       if (mode === 'login') {
         const { error } = await signIn(email, password)
@@ -30,8 +35,17 @@ export default function LoginPage() {
         setSuccess('注册成功！请检查邮箱验证邮件后登录。')
       }
     } catch (err: any) {
-      setError(err.message ?? '操作失败，请重试')
+      const msg = err.message ?? ''
+      if (msg.includes('fetch') || msg.includes('network') || msg.includes('Failed')) {
+        setError('网络连接失败，请检查网络或使用VPN后重试')
+      } else if (msg.includes('Invalid login')) {
+        setError('邮箱或密码错误，请重新输入')
+      } else {
+        setError(msg || '操作失败，请重试')
+      }
     } finally {
+      clearTimeout(slowTimer)
+      setSlowTip(false)
       setLoading(false)
     }
   }
@@ -39,7 +53,6 @@ export default function LoginPage() {
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 bg-gradient-to-b from-accent/30 to-background">
       <div className="w-full max-w-sm">
-        {/* Logo */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex flex-col items-center gap-2">
             <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center">
@@ -51,7 +64,6 @@ export default function LoginPage() {
         </div>
 
         <div className="bg-card border rounded-2xl p-6 shadow-sm">
-          {/* Tab */}
           <div className="flex rounded-xl bg-muted p-1 mb-6">
             {(['login', 'signup'] as const).map((m) => (
               <button
@@ -100,6 +112,11 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {slowTip && !error && (
+              <p className="text-xs text-amber-600 bg-amber-50 rounded-lg px-3 py-2">
+                连接较慢，请耐心等待…（数据库在海外节点，首次连接约需10秒）
+              </p>
+            )}
             {error && (
               <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">
                 {error}
@@ -117,7 +134,7 @@ export default function LoginPage() {
               className="w-full py-2.5 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {mode === 'login' ? '登录' : '注册'}
+              {loading ? '登录中，请稍候…' : mode === 'login' ? '登录' : '注册'}
             </button>
           </form>
         </div>

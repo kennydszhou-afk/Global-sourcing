@@ -150,6 +150,11 @@ export default function FilterPanel({ filters, onChange }: Props) {
 
         {/* 区域 */}
         <Section title="区域">
+          {(filters.regions?.length ?? 0) > 1 && (
+            <p className="text-xs text-primary bg-primary/8 rounded-lg px-2 py-1 mb-2">
+              显示同时覆盖所有选中区域的供应商
+            </p>
+          )}
           <div className="grid grid-cols-3 gap-1.5">
             {REGIONS.map((r) => {
               const selected = (filters.regions ?? []).includes(r.value)

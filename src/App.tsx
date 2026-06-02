@@ -5,6 +5,7 @@ import HomePage from '@/pages/HomePage'
 import SupplierDetailPage from '@/pages/SupplierDetailPage'
 import FavoritesPage from '@/pages/FavoritesPage'
 import AdminPage from '@/pages/AdminPage'
+import BulkManagePage from '@/pages/BulkManagePage'
 import LoginPage from '@/pages/LoginPage'
 import Layout from '@/components/Layout'
 
@@ -41,6 +42,14 @@ export default function App() {
           element={
             <ProtectedRoute requireAdmin>
               <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bulk"
+          element={
+            <ProtectedRoute requireAdmin>
+              <BulkManagePage />
             </ProtectedRoute>
           }
         />

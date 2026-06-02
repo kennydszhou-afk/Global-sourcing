@@ -4,7 +4,14 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,          // session 持久化到 localStorage
+    autoRefreshToken: true,        // 自动刷新 token
+    detectSessionInUrl: true,      // 从 URL 检测 session（邮件登录跳转）
+    storageKey: 'gamesource-auth', // 固定 storage key，避免冲突
+  },
+})
 
 // ── 类型定义 ─────────────────────────────────────────────────
 export interface Supplier {

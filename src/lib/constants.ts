@@ -38,6 +38,7 @@ export const REGIONS = [
   { value: 'HMT',    label: 'HMT',    fullLabel: 'HK / Macau / Taiwan' },
   { value: 'AFRICA', label: 'AFRICA', fullLabel: 'Africa' },
   { value: 'ANZ',    label: 'ANZ',    fullLabel: 'Australia & New Zealand' },
+  { value: 'PK',     label: 'PK',     fullLabel: 'Pakistan' },
 ]
 
 export const PLATFORMS = [
@@ -91,7 +92,6 @@ export const CATEGORY_COLORS: Record<string, string> = {
   // 旧标签兼容
   'Media Buying':     'bg-blue-50 text-blue-700 border-blue-200',
   'Influencer':       'bg-pink-50 text-pink-700 border-pink-200',
-  'Esports':          'bg-purple-50 text-purple-700 border-purple-200',
   'Community':        'bg-green-50 text-green-700 border-green-200',
   'Brand Strategy':   'bg-indigo-50 text-indigo-700 border-indigo-200',
   'PR':               'bg-teal-50 text-teal-700 border-teal-200',

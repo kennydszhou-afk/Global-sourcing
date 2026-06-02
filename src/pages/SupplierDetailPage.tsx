@@ -110,16 +110,27 @@ export default function SupplierDetailPage() {
             )}
 
             {/* 位置 */}
-            <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 mt-3 text-sm text-muted-foreground flex-wrap">
               <Globe className="w-4 h-4 shrink-0" />
               <span>
                 {[supplier.city, supplier.country].filter(Boolean).join(', ') || '—'}
               </span>
-              {supplier.region && (
-                <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
-                  {supplier.region}
-                </span>
-              )}
+              <div className="flex gap-1 flex-wrap">
+                {(supplier as any).regions?.length > 1
+                  ? (supplier as any).regions.map((r: string) => (
+                      <span key={r} className={`text-xs font-mono px-1.5 py-0.5 rounded ${
+                        r === supplier.region
+                          ? 'bg-primary/10 text-primary font-semibold'
+                          : 'bg-muted text-muted-foreground'
+                      }`}>{r}</span>
+                    ))
+                  : supplier.region && (
+                      <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded">
+                        {supplier.region}
+                      </span>
+                    )
+                }
+              </div>
             </div>
 
             {/* 规模 + 成立 */}
